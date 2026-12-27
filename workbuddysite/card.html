@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
+<title>Token 资料卡</title>
+<style>
+:root{--ink:#33263d;--muted:#6f6478;--purple:#7d5ea6;--purple-deep:#5f4480;--sage:#5a7d54;--line:#e9e1ee}
+*{box-sizing:border-box;margin:0}
+body{font:13px/1.55 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:#ece4e6;padding:8px}
+.card{width:100%;max-width:400px;margin:0 auto;background:#fffdf9;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 10px 30px #3625401f}
+.head{padding:18px 20px 16px;background:linear-gradient(140deg,#f3e9f9,#fdf6ee 70%);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}
+.head .avatar{width:46px;height:46px;border-radius:22%;object-fit:cover;display:block;flex:none;box-shadow:0 3px 8px #5f448040}
+.head b{display:block;font-size:16px}
+.head small{display:block;font-size:10.5px;color:var(--muted);letter-spacing:.5px}
+.head .date{margin-left:auto;text-align:right;font-size:10.5px;color:var(--muted)}
+.head .date b{display:block;font-size:12px;color:#6b4f86}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+.stat{background:#fffdf9;padding:13px 16px}
+.stat small{display:block;font-size:10px;color:var(--muted);letter-spacing:1px}
+.stat b{display:block;font:650 24px/1.25 "Segoe UI",sans-serif;letter-spacing:-.5px;margin-top:3px}
+.stat .sub{font-size:10px;color:var(--muted);margin-top:2px;display:block}
+.stat.hl b{color:var(--purple-deep)}
+.sec{padding:13px 16px;border-top:1px solid #f0e9f4}
+.sec h3{font-size:11px;color:var(--muted);letter-spacing:1.5px;font-weight:600;margin-bottom:9px}
+.bars{display:flex;gap:6px;align-items:flex-end;height:56px}
+.bars .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.bars .b i{display:block;width:100%;min-height:2px;border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,#a274c4,#7d5ea6)}
+.bars .b.today i{background:linear-gradient(180deg,#e8a87c,#d68a5e)}
+.bars .b span{font-size:8.5px;color:var(--muted)}
+.bars .b.zero i{background:#e6dcee}
+.plist{display:grid;gap:8px}
+.prow{display:flex;align-items:center;gap:9px;font-size:12px}
+.prow .dot{width:8px;height:8px;border-radius:50%;background:#a274c4;flex:none}
+.prow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .tm{font-size:10px;color:var(--muted);margin-right:8px}
+.prow b{font-size:12.5px;color:#4d7a48;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:10.5px;border:1px solid #e0d3ea;background:#f8f2fc;color:#6b4f86;border-radius:99px;padding:3px 10px}
+.chip b{color:#3f2c50}
+.foot{padding:11px 16px 13px;border-top:1px solid #f0e9f4;font-size:9.5px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.loading{padding:40px 20px;text-align:center;color:var(--muted);font-size:12px}
+</style>
+<script src="./ledger.js" defer></script><script src="./data.js" defer></script><script src="./snapshot.js" defer></script><script src="./card.js" defer></script>
+</head>
+<body>
+<div class="card" id="card">
+  <div class="head"><img class="avatar" src="avatar.svg" alt="本机用户 头像"><span><b>本机用户</b><small>Token 活动档案 · WorkBuddy</small></span><span class="date" id="card-date"><b>—</b>今日</span></div>
+  <div class="loading" id="card-loading">正在读取本机数据…</div>
+  <div id="card-body" hidden>
+    <div class="stats" id="card-stats"></div>
+    <div class="sec"><h3>近 7 天 TOKEN</h3><div class="bars" id="card-bars"></div></div>
+    <div class="sec"><h3>今日项目</h3><div class="plist" id="card-projects"></div></div>
+    <div class="sec"><h3>模型 · 档位</h3><div class="chips" id="card-models"></div></div>
+  </div>
+  <div class="foot"><span id="card-fresh">—</span><span>API 等价估算 · 非订阅账单 · 零模型调用</span></div>
+</div>
+</body>
+</html>

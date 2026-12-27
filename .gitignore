@@ -1,0 +1,14 @@
+/private-data/
+/daily-data/
+/.cache/
+/.demo/
+/workbuddysite/snapshot.js
+/workbuddysite/user-config.js
+*.tmp
+*.log
+*.json
+*.jsonl*
+*.zip
+.env*
+node_modules/
+__pycache__/
