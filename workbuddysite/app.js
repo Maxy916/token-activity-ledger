@@ -4,7 +4,7 @@
   const fmt = n => Number(n).toLocaleString('en-US');
   const fmtCN = n => { if (n === null || n === undefined) return '—'; const v = Number(n); if (!Number.isFinite(v) || v < 0) return '—'; if (v >= 1e8) return (v / 1e8).toFixed(1).replace(/\.0$/, '') + '亿'; if (v >= 1e4) return (v / 1e4).toFixed(1).replace(/\.0$/, '') + '万'; return v.toLocaleString('en-US'); };
   const pages = { overview: '总览', today: '今日档案', projects: '项目活动', models: '费用换算', bymodel: '模型用量', calc: '计价过程', stats: '使用统计', reset: '重置时间', pricing: '官方单价', profile: '个人资料', settings: '导出与设置' };
-  const UPDATE_HELP = '双击「Start.cmd」：每次采集本机日志，核对当天及近 14 天的历史日期，再刷新快照并打开网页；历史日期需符合明细一致且不减少等条件才补充，已有存档不覆盖，有冲突时提示。若采集失败则沿用上次快照。\n直接双击 index.html 只读取上次快照，不自动采集。';
+  const UPDATE_HELP = '双击「Start.cmd」：每次采集本机日志，核对当天及近 14 天的历史日期，再刷新快照并打开网页；历史日期需符合明细一致且不减少等条件才补充，已有存档不覆盖，有冲突时提示。若采集失败则沿用上次快照。\n可用 ChooseFolder.cmd 更换目录。直接双击 index.html 只读取上次快照，不自动采集。';
   // 本机设置兜底：换浏览器 / 打开预览链接时 localStorage 为空，用 user-config.js 恢复。
   // 仅在 key 不存在时写入；设置页后续修改写 localStorage，优先级更高。
   (function seedConfig() {
@@ -383,12 +383,32 @@
       '<div class="progress-bar"><i style="width:' + r.progress.toFixed(1) + '%"></i></div>' +
       '<p>请在设置里填写实际订阅周期。未设置时按自然月展示，无法检测账号重置。</p></article>';
   }
+  function collectionStatus() {
+    const info = window.WB_SOURCE || {};
+    const captured = state.snap?.local?.capturedAt || state.snap?.capturedAt;
+    const result = info.capturedAt && info.capturedAt !== captured ? 'stale' : info.result;
+    const labels = {
+      ok:'采集成功', demo:'合成示例 · 未读取个人日志', conflict:'部分历史记录有冲突，已保留原记录',
+      failed:'采集失败，未更新快照', missing:'未找到可读的会话日志，未更新快照',
+      cancelled:'已取消选择，未更新快照', stale:'快照与本次采集不一致，请重新运行 Start.cmd'
+    };
+    const method = {default:'默认目录', CODEX_HOME:'环境变量 CODEX_HOME', manual:'手动选择'};
+    $('collection-result').textContent = labels[result] || '未获取启动状态，请双击 Start.cmd';
+    $('collection-result').toggleAttribute('data-warning', !['ok','demo'].includes(result));
+    $('collection-time').textContent = captured ? '当前快照 · ' + stamp(captured) + '（上海时间）' : '暂无快照';
+    $('collection-location').hidden = !info.path || result === 'cancelled';
+    $('collection-method').textContent = (['ok','conflict'].includes(result) ? '数据目录' : '尝试目录') + ' · ' + (method[info.source] || '');
+    $('collection-path').textContent = info.path || '';
+    if (result === 'demo') $('collection-help').textContent = '要查看自己的数据，请双击 Start.cmd。';
+  }
+
   function health() {
+    collectionStatus();
     const c = (state.snap && state.snap.coverage) || {}, st = state.status || {}, kb = n => (n === undefined || n === null) ? '未知' : (n / 1024).toFixed(1) + ' KB';
     $('health-detail').innerHTML = '<p>本机日志：' + (c.start ? c.start + ' 至 ' + c.end : '覆盖未知') + ' · ' + (c.complete === true ? '文件扫描完整' : c.complete === false ? '扫描存在缺口' : '完整性未知') + ' · 归日时区 ' + (c.timezone || 'Asia/Shanghai') + '</p>'
       + [['skippedFiles', '无法读取文件'], ['malformedLines', '无效记录'], ['repeatedNotifications', '已排除重复通知'], ['interruptedTasks', '未完成任务'], ['unattributedReports', '缺少累计计数']].map(([k, label]) => '<p>' + label + '：' + (c[k] === undefined ? '未知' : fmt(c[k])) + '</p>').join('')
       + '<p>数据模式：' + (state.live ? 'HTTP 实时读取' : '内嵌快照（运行 Start.cmd 同步）') + '</p>'
-      + '<p>本机最近成功采集：' + (state.status && state.status.lastSuccessAt ? stamp(state.status.lastSuccessAt) : '未知') + ' · 累计采集 ' + (st.localDays === undefined ? '未知' : st.localDays) + ' 天 · 私有汇总 ' + kb(st.privateBytes) + ' / 公开汇总 ' + kb(st.publicBytes) + '</p>'
+      + '<p>本机最近成功采集：' + (stamp(st.lastSuccessAt || state.snap?.local?.capturedAt || state.snap?.capturedAt)) + ' · 累计采集 ' + (st.localDays ?? daily.length) + ' 天 · 私有汇总 ' + kb(st.privateBytes) + ' / 公开汇总 ' + kb(st.publicBytes) + '</p>'
       + '<p>官方账号快照停更于 ' + (st.officialCapturedAt ? st.officialCapturedAt.slice(0, 10) : '未知') + '，已从本站移除（陈旧数据会造成误导）。</p>'
       + '<p><strong>统计口径</strong>：只统计本机可见的会话日志，按上海时间归日。每次重扫近 14 天，保留已合并的历史记录。未读取账号汇总。</p>';
   }

@@ -20,13 +20,17 @@ if exist "runtime\" (
   )
 )
 set "WORKBUDDY_MUTEX_HELD="
+set "WB_LAUNCH_MODE=auto"
+if /i "%~1"=="--choose" set "WB_LAUNCH_MODE=choose"
+if /i "%~1"=="--no-browser" set "WB_LAUNCH_MODE=quiet"
 if not exist workbuddysite\user-config.js copy /-y workbuddysite\user-config.example.js workbuddysite\user-config.js >nul
 "%NODE%" workbuddysite\open.cjs
 if errorlevel 1 (
   echo 更新未完成，请检查本机 Codex 会话、文件夹写入权限和上方提示。
-  echo 首次使用可双击 Demo.cmd 查看示例。已有快照可能不是最新数据。
+  echo 双击 ChooseFolder.cmd 可重新选择数据目录。双击 Demo.cmd 可查看示例。
+  echo 已有快照可能不是最新数据。
   if exist workbuddysite\snapshot.js if /i not "%~1"=="--no-browser" start "" "%~dp0workbuddysite\index.html"
-  pause
+  if /i not "%~1"=="--no-browser" pause
   exit /b 1
 )
 if /i not "%~1"=="--no-browser" start "" "%~dp0workbuddysite\index.html"

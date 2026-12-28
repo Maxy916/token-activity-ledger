@@ -14,6 +14,13 @@
   }
   root.WBData = {
     async load() {
+      // The source path belongs to the local launcher only, never to the exported snapshot.
+      if (root.location?.protocol === 'file:') await new Promise(resolve => {
+        const script = document.createElement('script');
+        script.onload = script.onerror = resolve;
+        script.src = '../private-data/source.js';
+        document.head.appendChild(script);
+      });
       const L = root.Ledger;
       let snap = null;
       try { if (root.WB_SNAPSHOT) snap = L.validate(root.WB_SNAPSHOT); } catch (e) { console.warn('内嵌快照校验失败：', e.message); }

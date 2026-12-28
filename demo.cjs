@@ -14,6 +14,8 @@ for (const name of ['index.html','card.html']) {
   const file = path.join(site,name);
   fs.writeFileSync(file,fs.readFileSync(file,'utf8').replace('<body>', '<body><strong style="position:fixed;top:0;right:0;background:#412c58;color:white;padding:4px 12px;z-index:99999;pointer-events:none">合成示例</strong>'));
 }
+fs.mkdirSync(path.join(root,'private-data'),{recursive:true});
+fs.writeFileSync(path.join(root,'private-data/source.js'),'window.WB_SOURCE = {"result":"demo"};\n');
 const events = [];
 for (let i=0; i<14; i++) {
   const timestamp = L.addDays(L.chinaDate(),-i)+'T00:00:00+08:00';
@@ -25,7 +27,7 @@ for (let i=0; i<14; i++) {
   event('event_msg',{type:'token_count',info:{last_token_usage:usage,total_token_usage:usage}});
 }
 fs.writeFileSync(path.join(sessions,'example.jsonl'),events.join('\n')+'\n');
-const env={...process.env,USERPROFILE:root,HOME:root,WORKBUDDY_MUTEX_HELD:'0'};
+const env={...process.env,USERPROFILE:root,HOME:root,CODEX_HOME:path.join(root,'.codex'),WORKBUDDY_MUTEX_HELD:'0'};
 const data=JSON.parse(execFileSync(process.execPath,['sites/token-activity-ledger/tools/collect-codex-usage.mjs'],{cwd:__dirname,env,encoding:'utf8'}));
 if(!data.coverage.complete || data.local.daily.length!==14 || data.local.daily.some(d=>!d.tokens)) throw Error('Demo collection failed');
 fs.writeFileSync(path.join(site,'snapshot.js'),'window.WB_SNAPSHOT = '+JSON.stringify(data)+';\n');

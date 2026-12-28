@@ -30,12 +30,21 @@ test('dashboard reloads updated data and shows supported pricing tiers',{timeout
       assert.ok(ready,'dashboard did not finish loading');
       return evaluate("({value:document.getElementById('day-total').textContent,note:document.getElementById('day-note').textContent})");
     }
+    fs.mkdirSync(path.join(dir,'private-data'));
+    const statusFile=path.join(dir,'private-data/source.js');
+    fs.writeFileSync(statusFile,'window.WB_SOURCE = '+JSON.stringify({result:'missing',path:'<b>synthetic & local</b>',source:'manual'})+';');
     const yesterday=L.addDays(L.chinaDate(),-1);
     const stale=await check(true,12345,yesterday);
     assert.equal(stale.value,'—');
     assert.equal(await evaluate("document.getElementById('latest-date').click();document.getElementById('focus-date').value"),yesterday);
     assert.equal(await evaluate("document.getElementById('day-total').textContent"),'1.2万');
     assert.equal(await evaluate("document.querySelector('#page-overview').textContent.includes('会员折现率')"),true);
+    await evaluate("document.querySelector('.sidebar a[data-page=settings]').click()");
+    assert.equal(await evaluate("document.querySelector('#collection-path').textContent"),'<b>synthetic & local</b>');
+    assert.equal(await evaluate("document.querySelector('#collection-path b')"),null);
+    assert.equal(await evaluate("document.querySelector('#collection-result').textContent.includes('未更新快照')"),true);
+    assert.equal(await evaluate("JSON.stringify(window.WB_SNAPSHOT).includes('synthetic & local')"),false);
+    fs.writeFileSync(statusFile,'window.WB_SOURCE = {"result":"demo"};');
     const unknown=await check(false);assert.equal(unknown.note,'暂无覆盖');assert.equal(unknown.value,'—');
     const zero=await check(true);assert.equal(zero.value,'0');assert.equal(zero.note,'已记录为 0');
     const updated=await check(false,12345);assert.equal(updated.value,'1.2万');assert.equal(updated.note,'部分日志 · 已记录');

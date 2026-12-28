@@ -2,7 +2,7 @@
 
 想知道今天用了多少 Token、哪个项目用得最多，或者换一种模型大概会花多少钱？这个工具把电脑上的 Codex 会话日志整理成一份可以用浏览器打开的本地档案。
 
-**[下载 Windows x64 免安装便携版](https://github.com/Maxy916/token-activity-ledger/releases/download/v1.1.0/token-activity-ledger-v1.1.0-win-x64-portable.zip)**　·　[查看版本说明](https://github.com/Maxy916/token-activity-ledger/releases/tag/v1.1.0)
+**[下载 Windows x64 免安装便携版](https://github.com/Maxy916/token-activity-ledger/releases/download/v1.2.0/token-activity-ledger-v1.2.0-win-x64-portable.zip)**　·　[查看版本说明](https://github.com/Maxy916/token-activity-ledger/releases/tag/v1.2.0)
 
 **全部解压 → 双击 Start.cmd → 浏览器打开档案。** 便携版已包含 Node.js 和 Python，无需安装、登录 GitHub 或填写 API 密钥。
 
@@ -10,15 +10,30 @@
 
 1. **选对文件。** 适用于 Windows 10 / 11 x64，使用系统自带的 Windows PowerShell 和新版 Edge 或 Chrome。请点上面的下载链接，或在 Release 的 Assets 中选文件名以 win-x64-portable.zip 结尾的附件。GitHub 的 Source code 和 Code → Download ZIP 只含源码。
 2. **完整解压。** 下载后右键 ZIP，选择“全部解压”，放到自己能写入、不会自动同步或共享的文件夹。打开里面的 `token-activity-ledger` 文件夹。
-3. **按用途双击一个文件。** Windows 隐藏扩展名时，文件名可能只显示为 `Demo` 和 `Start`。
+3. **按用途双击一个文件。** Windows 隐藏扩展名时，文件名可能只显示为 `Demo`、`Start` 和 `ChooseFolder`。
 
 | 想做什么 | 双击哪个文件 | 打开后会看到什么 |
 | --- | --- | --- |
 | 先体验，没有 Codex 日志也能用 | **Demo.cmd** | 右上角标有“合成示例”的看板，包含 14 天模拟记录。示例保存在独立的 `.demo` 目录 |
 | 看自己电脑上的使用情况 | **Start.cmd** | 等采集完成后浏览器自动打开。进入总览，检查采集时间，再点“查看最近记录”查看最新一天 |
+| 更换 Codex 数据目录 | **ChooseFolder.cmd** | 选择自己的会话目录，采集成功后记住选择 |
 | 只看上次保存的结果 | `workbuddysite/index.html` | 读取已有快照。第一次使用请先运行 Start.cmd |
 
 **以后想更新数据，重新双击 Start.cmd。** 刷新浏览器只会重新显示已保存的数据。桌面端可以跳过开场，直接进入档案。
+
+## 怎么找到我的 Codex 数据？
+
+**通常不需要设置。** 双击 Start.cmd 后，按以下顺序确定一个目录。打开左侧「导出与设置」，顶部会显示本次目录、识别方式、采集结果和当前快照时间。
+
+1. 优先使用你上次手动选择并成功采集的目录。
+2. 没有手动选择时，读取启动程序能看到的环境变量 `CODEX_HOME`。如果变量只在某个终端中设置，资源管理器双击时可能看不到它。
+3. 两者都没设置时，自动查找 `%USERPROFILE%\.codex`。不需要输入 Windows 用户名。
+
+**找不到日志时会弹出文件夹选择框。** 选择包含 `sessions` 或 `archived_sessions` 的本地文件夹，例如 `.codex`，也可以直接选上述两个子目录之一。请选择数据目录，不要选程序安装目录。若还没有日志，先在本机使用 Codex 完成一次对话，或双击 Demo.cmd 体验。
+
+- 指定目录失效时会询问你，不会静默切换到其他位置。取消或选择无效目录会保留原设置和已有快照。
+- 想换目录，双击 **ChooseFolder.cmd**。重新选中自动识别的目录即可恢复自动识别。切换目录会继续保留同一份历史，**不同用户或不同账号请分别解压到新文件夹**。
+- 仅扫描所选目录下的会话与归档文件，不会全盘搜索。设置页的路径可能含有用户名，分享截图前请遮住。统计导出不会附带这个目录路径。
 
 ![总览截图，全部数据由 Demo.cmd 合成](docs/overview.png)
 
@@ -35,7 +50,7 @@
 
 ## 为什么和账号显示不同？
 
-只统计当前 Windows 用户主目录下 `.codex/sessions` 和 `.codex/archived_sessions` 里的本机可见日志，按上海时间归日。没有写入这些目录的网页聊天、其他电脑上的用量无法统计。
+只统计选定 Codex 目录下 `sessions` 和 `archived_sessions` 里的本机可见日志，按上海时间归日。没有写入这些目录的网页聊天、其他电脑上的用量无法统计。
 
 每次启动重扫最近 14 天，已保存的历史会保留。迟到记录需要通过完整性、分组一致性和分项不减少检查。超过窗口的缺失记录无法保证补回。**“—”表示暂无覆盖，不能按 0 理解。** 当天的记录可能还在增加。
 
@@ -53,7 +68,7 @@
 
 采集在本机完成，不上传会话日志，不调用模型。汇率功能向 Frankfurter 查询美元兑人民币的参考汇率，请求包含日期和币种，离线也能查看本地统计。
 
-**不要把运行后的整个目录发给别人。** `private-data` 含项目明细和每日首份存档，`daily-data` 含汇总和状态，`workbuddysite/snapshot.js` 含快照，`.cache` 在意外中断后可能留有临时解压日志。给朋友分享工具请发上方下载链接。
+**不要把运行后的整个目录发给别人。** `private-data` 含本机路径、项目明细和每日首份存档，`daily-data` 含汇总和状态，`workbuddysite/snapshot.js` 含快照，`.cache` 在意外中断后可能留有临时解压日志。给朋友分享工具请发上方下载链接。
 
 升级时先关闭程序并保留旧目录。把新版解压到新目录，将旧版的 `private-data`、`daily-data` 和可选的 `workbuddysite/user-config.js` 复制到对应位置。运行 Start.cmd，核对日期和累计用量。不同用户的数据请分开保存。
 

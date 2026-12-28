@@ -176,3 +176,8 @@ footer{color:#fff;font-size:10px;text-shadow:0 1px 4px #3f2b46;padding-top:5px;d
 .split-compare{display:grid;gap:2px;margin:0;font-size:9px;color:#8a7d94;line-height:1.45}
 .split-compare a{white-space:nowrap}
 @media(max-width:720px){.split-body{grid-template-columns:1fr}.split-row{grid-template-columns:88px minmax(0,1fr) 82px;gap:6px;font-size:9px}.split-row b{font-size:9px}}
+
+#collection-panel{grid-column:1/-1;min-width:0}
+#collection-path{overflow-wrap:anywhere;user-select:all}
+#collection-result{color:#286653}
+#collection-result[data-warning]{color:#9c451b}

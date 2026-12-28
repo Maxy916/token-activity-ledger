@@ -74,11 +74,17 @@ if(require.main===module){
       execFileSync('powershell.exe',args,{stdio:'inherit',timeout:1_020_000,windowsHide:true});
     }catch(err){console.error('Daily update failed. '+err.message);process.exitCode=1;}
   }else try{
-    const seed={version:1,local:{daily:[],projects:[],models:[]}};
-    const collect=()=>JSON.parse(execFileSync(process.execPath,[path.join(__dirname,'collect-codex-usage.mjs')],{encoding:'utf8',maxBuffer:20_000_000,timeout:300_000,windowsHide:true}));
-    const preserveHistory=true;let fresh=collect();
-    if(preserveHistory&&fresh.coverage?.end!==L.chinaDate(new Date(fresh.capturedAt))){console.error('Collection crossed midnight; retrying once.');fresh=collect();}
-    console.log(JSON.stringify(saveUpdate(path.resolve(__dirname,'../../..'),fresh,seed,{preserveHistory})));
+    const root=path.resolve(__dirname,'../../..');
+    function update(home){
+      const seed={version:1,local:{daily:[],projects:[],models:[]}};
+      const env=home?{...process.env,CODEX_HOME:home}:process.env;
+      const collect=()=>JSON.parse(execFileSync(process.execPath,[path.join(__dirname,'collect-codex-usage.mjs')],{env,encoding:'utf8',maxBuffer:20_000_000,timeout:300_000,windowsHide:true}));
+      let fresh=collect();
+      if(fresh.coverage?.end!==L.chinaDate(new Date(fresh.capturedAt))){console.error('Collection crossed midnight; retrying once.');fresh=collect();}
+      return saveUpdate(root,fresh,seed,{preserveHistory:true});
+    }
+    const mode=process.env.WB_LAUNCH_MODE;
+    console.log(JSON.stringify(mode?require('./codex-home.cjs').runWithHome(root,mode,update):update()));
   }catch(err){console.error('Daily update failed; check local logs and existing data. '+err.message);process.exitCode=1;}
 }
 module.exports={saveUpdate};

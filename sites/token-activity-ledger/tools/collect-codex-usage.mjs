@@ -18,7 +18,11 @@ function counts(u){const o=L.blank();for(const [k,v] of Object.entries(fields)){
 function add(row,u){for(const k of L.keys)row[k]+=u[k];const bucket=u.inputTokens>272000?'long':'short';for(const k of L.keys)row.priceBuckets[bucket][k]+=u[k];}
 function makeRow(extra){return {...extra,...L.blank(),priceBuckets:{short:L.blank(),long:L.blank()}};}
 const allFiles=[];
-function collect(dir){let es;try{es=readdirSync(dir,{withFileTypes:true})}catch{diagnostics.skippedFiles++;return}for(const e of es){const file=path.join(dir,e.name);if(e.isDirectory())collect(file);else if(e.isFile()&&(e.name.endsWith('.jsonl')||e.name.endsWith('.jsonl.zst'))){try{if(statSync(file).mtimeMs<windowStartMs)continue;}catch{}allFiles.push(file);}}}
+function collect(dir,optional=false){
+  let es;
+  try{es=readdirSync(dir,{withFileTypes:true});}
+  catch(err){if(!optional||err.code!=='ENOENT')diagnostics.skippedFiles++;return;}
+  for(const e of es){const file=path.join(dir,e.name);if(e.isDirectory())collect(file);else if(e.isFile()&&(e.name.endsWith('.jsonl')||e.name.endsWith('.jsonl.zst'))){try{if(statSync(file).mtimeMs<windowStartMs)continue;}catch{}allFiles.push(file);}}}
 const runtime=path.resolve(import.meta.dirname,'../../../runtime');
 const ZST_PYTHONS=existsSync(runtime)?[path.join(runtime,'python','python.exe')]:['python','py'];
 const ZST_BATCH='import sys;from compression import zstd\n\nfor i in range(1,len(sys.argv),2):\n try:\n  decoder=None\n  frames=0\n  with open(sys.argv[i],"rb") as source,open(sys.argv[i+1],"wb") as target:\n   while chunk:=source.read(1048576):\n    while chunk:\n     if decoder is None:decoder=zstd.ZstdDecompressor()\n     target.write(decoder.decompress(chunk))\n     if decoder.eof:\n      chunk=decoder.unused_data\n      decoder=None\n      frames+=1\n     else:chunk=b""\n   if decoder is not None or frames==0:raise ValueError("truncated zstd frame")\n  print(i//2)\n except Exception as ex:sys.stderr.write("ZST_FAIL "+str(sys.argv[i])+" "+(str(ex)[:120])+"\\n")';
@@ -129,7 +133,10 @@ function read(file){
   if(pendingInWindow(pending))diagnostics.interruptedTasks++;
 }
 function union(es){es.sort((a,b)=>a[0]-b[0]);let a=-1,b=-1,total=0;for(const [x,y]of es){if(x>b){if(b>a)total+=b-a;a=x;b=y}else b=Math.max(b,y)}return total+(b>a?b-a:0);}
-const home=os.homedir();collect(path.join(home,'.codex','sessions'));const archive=path.join(home,'.codex','archived_sessions');if(existsSync(archive))collect(archive);
+const home=process.env.CODEX_HOME || path.join(os.homedir(),'.codex');
+const sessions=path.join(home,'sessions'),archive=path.join(home,'archived_sessions');
+collect(sessions,existsSync(archive));
+collect(archive,true);
 // 批量解压全部 .zst（一次 python 进程，而非每个文件一次 spawn）
 const zstFiles=allFiles.filter(f=>f.endsWith('.jsonl.zst'));let batchOk=false;
 if(zstFiles.length){
