@@ -2,13 +2,13 @@
 
 想知道今天用了多少 Token、哪个项目用得最多，或者换一种模型大概会花多少钱？这个工具把电脑上的 Codex 会话日志整理成一份可以用浏览器打开的本地档案。
 
-**[直接下载 Windows 版 ZIP](https://github.com/Maxy916/token-activity-ledger/releases/download/v1.0.0/token-activity-ledger-v1.0.0.zip)**　·　[查看版本说明](https://github.com/Maxy916/token-activity-ledger/releases/tag/v1.0.0)
+**[下载 Windows x64 免安装便携版](https://github.com/Maxy916/token-activity-ledger/releases/download/v1.1.0/token-activity-ledger-v1.1.0-win-x64-portable.zip)**　·　[查看版本说明](https://github.com/Maxy916/token-activity-ledger/releases/tag/v1.1.0)
 
-无需登录 GitHub、安装 Git 或填写 API 密钥。运行前请准备 Node.js 24。读取压缩日志还需要 Python 3.14。
+**全部解压 → 双击 Start.cmd → 浏览器打开档案。** 便携版已包含 Node.js 和 Python，无需安装、登录 GitHub 或填写 API 密钥。
 
 ## 第一次使用
 
-1. **准备环境。** 在 Windows 10 / 11 上安装 [Node.js 24](https://nodejs.org/en/download)。要看自己的记录，建议同时安装 [Python 3.14](https://www.python.org/downloads/windows/)，确保命令行能找到 Python。使用系统自带的 Windows PowerShell 和新版 Edge 或 Chrome 即可，无需运行 npm 或 pip。
+1. **选对文件。** 适用于 Windows 10 / 11 x64，使用系统自带的 Windows PowerShell 和新版 Edge 或 Chrome。请点上面的下载链接，或在 Release 的 Assets 中选文件名以 win-x64-portable.zip 结尾的附件。GitHub 的 Source code 和 Code → Download ZIP 只含源码。
 2. **完整解压。** 下载后右键 ZIP，选择“全部解压”，放到自己能写入、不会自动同步或共享的文件夹。打开里面的 `token-activity-ledger` 文件夹。
 3. **按用途双击一个文件。** Windows 隐藏扩展名时，文件名可能只显示为 `Demo` 和 `Start`。
 
@@ -43,8 +43,8 @@
 
 | 现象 | 处理方法 |
 | --- | --- |
-| 双击后提示找不到 Node.js | 安装 Node.js 24 后重新打开终端，执行 `node -v`，确认显示 v24，再双击脚本 |
-| Demo 正常，Start 失败 | 如果看到 PowerShell EPERM，表示系统拒绝启动 PowerShell，请检查应用执行权限或联系管理员。确认用当前 Windows 用户运行过 Codex，并检查上面的会话目录。若有 `.jsonl.zst`，运行 `python -I -c "from compression import zstd"`，正常时没有输出 |
+| 看到源代码版提示或缺少运行环境 | 下载便携版，右键选择“全部解压”，保留整个 runtime 文件夹。不要单独复制启动脚本 |
+| Demo 正常，Start 失败 | 如果看到 PowerShell EPERM，表示系统拒绝启动 PowerShell，请检查应用执行权限或联系管理员。确认用当前 Windows 用户运行过 Codex，并检查上面的会话目录。不要通过关闭系统安全防护解决问题 |
 | 提示采集失败或历史冲突 | 先看启动窗口提示和日期。检查磁盘空间、写入权限和日志是否完整。失败时可能显示旧快照，有冲突的历史会保留。不要删除旧存档来消除提示 |
 | 页面仍显示“合成示例” | 关闭示例页，回到解压目录运行 Start.cmd。示例不会自动导入个人档案 |
 | 换浏览器或换位置后设置丢失 | 设置优先保存在浏览器本地。可重新录入，或在首次打开前复制 `workbuddysite/user-config.example.js` 为同目录的 `user-config.js`，填写初始值 |
@@ -63,9 +63,7 @@
 
     node --test "sites/token-activity-ledger/tests/*.test.cjs"
 
-只从审核过的干净标签生成发行包，勿直接压缩工作区。
-
-    git archive --format=zip --prefix=token-activity-ledger/ -o ../token-activity-ledger-v1.0.0.zip v1.0.0
+便携版从已审核提交导出，另附官方运行时和许可文件。源码版可使用本机 Node.js 24 和 Python 3.14。详见 [NOTICE.md](NOTICE.md)。
 
 ## 使用范围
 

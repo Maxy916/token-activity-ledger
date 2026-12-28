@@ -82,7 +82,12 @@
       position = y;
       if (y >= distance - 1) return finish();
       const p = y / distance;
-      for (const track of tracks) track.currentTime = 1000 * p;
+      for (const track of tracks) {
+        const time = 1000 * p;
+        if (track.animationName === 'tw-away' && time >= 280 && track.currentTime >= 280) continue;
+        if (track.animationName === 'tw-dissolve' && time <= 560 && track.currentTime <= 560) continue;
+        track.currentTime = time;
+      }
       const next = p < .13 ? 'verse' : p < .30 ? 'turn' : p < .62 ? 'detail' : 'zoom';
       if (phase === next) return;
       phase = next;
@@ -101,14 +106,14 @@
         paint(target);
       } else {
         frame = requestAnimationFrame(step);
-        paint(position + delta * (1 - Math.exp(-elapsed / 36)));
+        paint(position + delta * (1 - Math.exp(-elapsed / 54)));
       }
     }
     function sync() {
       target = Math.max(0, Math.min(distance, scrollY));
       if (frame) return;
-      if (Math.abs(target - position) < 40) return paint(target);
-      last = performance.now() - 12;
+      if (Math.abs(target - position) < 24) return paint(target);
+      last = performance.now();
       frame = requestAnimationFrame(step);
     }
     function measure() {

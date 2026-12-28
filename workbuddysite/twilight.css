@@ -59,7 +59,6 @@
 .tw-open {position:absolute; inset:0; width:100%; height:100%; cursor:zoom-in}
 
 @keyframes tw-arrive {from{opacity:0; translate:0 15px}}
-@keyframes tw-drift {from{transform:scale(1)} to{transform:scale(1.085)}}
 @keyframes tw-away {0%{opacity:1;transform:none} 28%,100%{opacity:0;transform:translateY(2vh)}}
 @keyframes tw-detail {
   0%,21%{opacity:0;transform:translateY(5vh)}
@@ -69,7 +68,7 @@
 @keyframes tw-dissolve {0%,56%{opacity:1} 72%,100%{opacity:0}}
 @keyframes tw-expand {
   0%,10%{opacity:.001;transform:translate3d(29%,8%,0) scale(.43)}
-  38%,49%{opacity:1;transform:translate3d(17%,0,0) scale(.53)}
+  40%{opacity:1;transform:translate3d(18%,0,0) scale(.52);animation-timing-function:cubic-bezier(.36,.1,.42,1)}
   100%{opacity:1;transform:translate3d(0,0,0) scale(1)}
 }
 @keyframes tw-progress {from{transform:scaleX(.06)} to{transform:scaleX(1)}}
@@ -78,15 +77,14 @@
 .tw-verse em {animation-delay:.11s}
 .tw-credit {animation-delay:.2s}
 .tw-actions {animation-delay:.26s}
-.tw-photo {animation-name:tw-drift; will-change:transform}
 .tw-verse {animation-name:tw-away}
 .tw-detail {animation-name:tw-detail}
 .tw-top,.tw-progress {animation-name:tw-dissolve}
 .tw-progress b {animation-name:tw-progress}
 #twilight ~ .shell,.tw-open {animation-name:tw-expand}
-.tw-photo,.tw-verse,.tw-detail,.tw-top,.tw-progress,.tw-progress b,.tw-open,#twilight ~ .shell {
+.tw-verse,.tw-detail,.tw-top,.tw-progress,.tw-progress b,.tw-open,#twilight ~ .shell {
   animation-play-state:paused; animation-duration:1s; animation-fill-mode:both;
   animation-timing-function:cubic-bezier(.35,0,.44,1);
 }
 .tw-verse,.tw-detail,#twilight ~ .shell {will-change:transform,opacity}
-.tw-progress b,.tw-photo {animation-timing-function:linear}
+.tw-progress b {animation-timing-function:linear}

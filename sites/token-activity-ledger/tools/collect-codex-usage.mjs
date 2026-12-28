@@ -19,7 +19,8 @@ function add(row,u){for(const k of L.keys)row[k]+=u[k];const bucket=u.inputToken
 function makeRow(extra){return {...extra,...L.blank(),priceBuckets:{short:L.blank(),long:L.blank()}};}
 const allFiles=[];
 function collect(dir){let es;try{es=readdirSync(dir,{withFileTypes:true})}catch{diagnostics.skippedFiles++;return}for(const e of es){const file=path.join(dir,e.name);if(e.isDirectory())collect(file);else if(e.isFile()&&(e.name.endsWith('.jsonl')||e.name.endsWith('.jsonl.zst'))){try{if(statSync(file).mtimeMs<windowStartMs)continue;}catch{}allFiles.push(file);}}}
-const ZST_PYTHONS=['python','py'];
+const runtime=path.resolve(import.meta.dirname,'../../../runtime');
+const ZST_PYTHONS=existsSync(runtime)?[path.join(runtime,'python','python.exe')]:['python','py'];
 const ZST_BATCH='import sys;from compression import zstd\n\nfor i in range(1,len(sys.argv),2):\n try:\n  decoder=None\n  frames=0\n  with open(sys.argv[i],"rb") as source,open(sys.argv[i+1],"wb") as target:\n   while chunk:=source.read(1048576):\n    while chunk:\n     if decoder is None:decoder=zstd.ZstdDecompressor()\n     target.write(decoder.decompress(chunk))\n     if decoder.eof:\n      chunk=decoder.unused_data\n      decoder=None\n      frames+=1\n     else:chunk=b""\n   if decoder is not None or frames==0:raise ValueError("truncated zstd frame")\n  print(i//2)\n except Exception as ex:sys.stderr.write("ZST_FAIL "+str(sys.argv[i])+" "+(str(ex)[:120])+"\\n")';
 const zstTemps=[],zstMap=new Map();
 // 只记验证过的统计相关行的字节区间，不保存正文、项目名或用量。

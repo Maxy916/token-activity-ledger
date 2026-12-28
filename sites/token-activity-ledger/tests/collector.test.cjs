@@ -32,7 +32,7 @@ test('a corrupt compressed log makes collection incomplete even when the decoder
     const session=path.join(dir,'.codex/sessions');fs.mkdirSync(session,{recursive:true});
     fs.writeFileSync(path.join(session,'corrupt.jsonl.zst'),'not a compressed log');
     const valid=e(new Date().toISOString(),'event_msg',{type:'token_count',info:{last_token_usage:next,total_token_usage:next}});
-    const py='python';
+    const py=process.env.TEST_PYTHON || 'python';
     const compressed=execFileSync(py,['-c','import sys;from compression import zstd;sys.stdout.buffer.write(zstd.compress(sys.stdin.buffer.read()))'],{input:JSON.stringify(valid)+'\n',env:process.env});
     fs.writeFileSync(path.join(session,'valid.jsonl.zst'),compressed);
     const preload=path.join(dir,'preload.cjs');fs.writeFileSync(preload,"require('node:os').homedir=()=>"+JSON.stringify(dir));
@@ -45,7 +45,7 @@ test('truncated zstd frames are rejected and complete concatenated frames are re
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'workbuddy-zstd-test-'));
   try{
     const session=path.join(dir,'.codex/sessions');fs.mkdirSync(session,{recursive:true});
-    const py='python',env=process.env;
+    const py=process.env.TEST_PYTHON || 'python',env=process.env;
     const compress=data=>execFileSync(py,['-c','import sys;from compression import zstd;sys.stdout.buffer.write(zstd.compress(sys.stdin.buffer.read()))'],{input:data,env});
     const file=path.join(session,'fixture.jsonl.zst'),preload=path.join(dir,'preload.cjs');fs.writeFileSync(preload,"require('node:os').homedir=()=>"+JSON.stringify(dir));
     const collect=()=>JSON.parse(execFileSync(process.execPath,['--require',preload,path.join(root,'tools/collect-codex-usage.mjs')],{encoding:'utf8',stdio:['ignore','pipe','ignore']}));

@@ -779,7 +779,7 @@
   $('chart').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const b = dateTarget(e); if (b) { e.preventDefault(); chooseDay(b.dataset.date); } } });
   let tipRect = null;
   const refreshTipRect = () => { const f = $('chart-frame'); tipRect = f ? f.getBoundingClientRect() : null; };
-  window.addEventListener('scroll', refreshTipRect, { passive: true });
+  window.addEventListener('scroll', () => { tipRect = null; }, { passive: true });
   window.addEventListener('resize', refreshTipRect);
   $('chart').addEventListener('pointermove', e => { const b = dateTarget(e); const card = $('chart-tip-card'); if (!card) return; if (b) { if (!tipRect) refreshTipRect(); card.hidden = false; card.textContent = dateInfo(b.dataset.date); card.style.left = Math.max(0, e.clientX - tipRect.left + 14) + 'px'; card.style.top = Math.max(0, e.clientY - tipRect.top + 14) + 'px'; } else card.hidden = true; });
   $('chart').addEventListener('pointerleave', () => { const c = $('chart-tip-card'); if (c) c.hidden = true; });
